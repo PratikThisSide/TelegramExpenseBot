@@ -1,3 +1,4 @@
+import math
 import re
 import random
 from datetime import datetime, date, timedelta
@@ -113,6 +114,8 @@ def parse_expense(text):
             else:
                 amount = float(match.group(2))
                 category = match.group(1).strip()
+            if not math.isfinite(amount) or amount <= 0:
+                return None
             if category and re.match(r"^\d+\.?\d*$", category):
                 continue
             if not category:

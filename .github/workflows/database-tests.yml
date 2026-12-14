@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - "database.py"
+      - "utils.py"
       - "tests/**"
       - ".github/workflows/database-tests.yml"
   pull_request:
     paths:
       - "database.py"
+      - "utils.py"
       - "tests/**"
       - ".github/workflows/database-tests.yml"
 
