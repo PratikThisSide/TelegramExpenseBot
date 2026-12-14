@@ -1,3 +1,5 @@
+import csv
+import io
 import sqlite3
 import logging
 from datetime import date, datetime, timedelta
@@ -441,10 +443,26 @@ class Database:
             (user_id,)
         )
         rows = self.cursor.fetchall()
-        csv = "id,amount,category,date,tags,note\n"
+        output = io.StringIO(newline="")
+        writer = csv.writer(output)
+        writer.writerow(("id", "amount", "category", "date", "tags", "note"))
         for r in rows:
-            csv += f"{r['id']},{r['amount']},{r['category']},{r['date']},{r['tags']},{r['note']}\n"
-        return csv
+            writer.writerow((
+                r["id"],
+                r["amount"],
+                self._safe_csv_text(r["category"]),
+                r["date"],
+                self._safe_csv_text(r["tags"]),
+                self._safe_csv_text(r["note"]),
+            ))
+        return output.getvalue()
+
+    @staticmethod
+    def _safe_csv_text(value):
+        text = "" if value is None else str(value)
+        if text.lstrip(" \t\r\n").startswith(("=", "+", "-", "@")):
+            return "'" + text
+        return text
 
     def export_all_data(self, user_id):
         return {
